@@ -28,13 +28,15 @@ class Pesanan_model extends CI_Model
         return $query->result_array();
     }
 
-    // tambah pesanan
+    // Tambah pesanan
     public function tambah($data)
     {
         $this->db->insert($this->_table, $data);
+
         if ($this->db->affected_rows() == 1) {
             return $this->db->insert_id();
         }
+
         return false;
     }
 
@@ -43,8 +45,38 @@ class Pesanan_model extends CI_Model
     {
         $this->db->select('pesanan.*, pelanggan.nama_pelanggan, pelanggan.email');
         $this->db->from($this->_table);
-        $this->db->join('pelanggan', 'pelanggan.id_pelanggan=pesanan.pelanggan_id');
+        $this->db->join(
+            'pelanggan',
+            'pelanggan.id_pelanggan=pesanan.pelanggan_id'
+        );
         $this->db->order_by('pesanan.tanggal_pesanan', 'DESC');
+
+        return $this->db->get()->result_array();
+    }
+
+    // Laporan penjualan berdasarkan periode tanggal
+    public function get_laporan_between($tgl_mulai, $tgl_akhir)
+    {
+        $this->db->select('pesanan.*, pelanggan.nama_pelanggan');
+        $this->db->from($this->_table);
+
+        $this->db->join(
+            'pelanggan',
+            'pelanggan.id_pelanggan=pesanan.pelanggan_id'
+        );
+
+        $this->db->where(
+            'pesanan.tanggal_pesanan >=',
+            $tgl_mulai . ' 00:00:00'
+        );
+
+        $this->db->where(
+            'pesanan.tanggal_pesanan <=',
+            $tgl_akhir . ' 23:59:59'
+        );
+
+        $this->db->order_by('pesanan.tanggal_pesanan', 'ASC');
+
         return $this->db->get()->result_array();
     }
 }
